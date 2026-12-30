@@ -1,0 +1,68 @@
+VERSION := '0.1.0'
+
+# List the recipes
+default:
+    @just --list
+
+# Install the dependencies
+init:
+    uv sync
+
+# Apply the safe lint fixes, then format the result
+format:
+    uv run --no-sync ruff check --fix-only
+    uv run --no-sync ruff format
+
+# Check the format and the lint rules
+lint:
+    uv run --no-sync ruff format --check
+    uv run --no-sync ruff check
+
+# Check the types
+typecheck:
+    uv run --no-sync ty check
+
+# Run the tests. The pytest exit code 5 means that there are no tests, and that passes
+test:
+    uv run --no-sync pytest || [ $? -eq 5 ]
+
+# Run all the checks
+verify: lint typecheck test
+
+# Apply the later changes of the template
+update:
+    uvx copier update --defaults
+
+# Raise the version by one major, minor or patch step
+[arg('part', pattern='major|minor|patch')]
+bump part:
+    #!/usr/bin/env sh
+    set -eu
+    IFS=. read -r major minor patch <<EOF
+    {{VERSION}}
+    EOF
+    case {{part}} in
+        major) version="$((major + 1)).0.0" ;;
+        minor) version="$major.$((minor + 1)).0" ;;
+        patch) version="$major.$minor.$((patch + 1))" ;;
+    esac
+    sed -i "s/^VERSION := '.*'/VERSION := '$version'/" justfile
+    echo "{{VERSION}} -> $version"
+
+# Run all the checks, then fail if the package changed against the base without a higher version
+[arg('base', pattern='[A-Za-z0-9][A-Za-z0-9._/-]*')]
+pr base='origin/main': verify
+    #!/usr/bin/env sh
+    set -eu
+    # The pattern of base keeps a quote out of this script.
+    fork=$(git merge-base '{{base}}' HEAD)
+    # git diff does not show an untracked file.
+    if git diff --quiet "$fork" -- . && [ -z "$(git ls-files --others --exclude-standard -- .)" ]; then exit 0; fi
+    # The package is new if the base has no justfile for it.
+    base_version=$(git show '{{base}}:./justfile' 2>/dev/null | sed -n "s/^VERSION := '\(.*\)'/\1/p")
+    if [ -z "$base_version" ]; then exit 0; fi
+    # sort -V orders versions numerically, so the base version sorts last when VERSION is not higher.
+    if [ "$(printf '%s\n' '{{VERSION}}' "$base_version" | sort -V | tail -n 1)" = "$base_version" ]; then
+        echo "error: {{file_name(justfile_directory())}} changed against {{base}}, but version {{VERSION}} is not higher than $base_version" >&2
+        exit 1
+    fi

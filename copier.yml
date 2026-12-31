@@ -1,0 +1,17 @@
+# The questions of the templates. The recipe "new" in the justfile gives the answers.
+
+_subdirectory: "templates/{{ template }}"
+
+template:
+  type: str
+  help: The folder name of the template
+
+name:
+  type: str
+  help: The name of the asset, in kebab-case
+
+module:
+  type: str
+  default: "{{ name | replace('-', '_') }}"
+  # Copier calculates this answer. It does not ask for it or record it.
+  when: false

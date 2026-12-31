@@ -27,6 +27,9 @@ test:
 # Run all the checks
 verify: lint typecheck test
 
+# Run all the checks. An analysis has no version, so it does not use the base
+pr base='origin/main': verify
+
 # Apply the later changes of the template
 update:
     uvx copier update --defaults

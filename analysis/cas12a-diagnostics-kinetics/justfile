@@ -1,0 +1,39 @@
+# List the recipes
+default:
+    @just --list
+
+# Install the dependencies
+init:
+    uv sync
+
+# Apply the safe lint fixes, then format the result
+format:
+    uv run --no-sync ruff check --fix-only
+    uv run --no-sync ruff format
+
+# Check the format and the lint rules
+lint:
+    uv run --no-sync ruff format --check
+    uv run --no-sync ruff check
+
+# Check the types
+typecheck:
+    uv run --no-sync ty check
+
+# Run the tests. The pytest exit code 5 means that there are no tests, and that passes
+test:
+    uv run --no-sync pytest || [ $? -eq 5 ]
+
+# Run all the checks
+verify: lint typecheck test
+
+# Run all the checks. An analysis has no version, so it does not use the base
+pr base='origin/main': verify
+
+# Apply the later changes of the template
+update:
+    uvx copier update --defaults
+
+# Make the outputs
+build:
+    uv run --no-sync python figure.py

@@ -1,0 +1,28 @@
+name: tag
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+# One run at a time, so that two pushes do not make the same tag.
+concurrency: tag
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # just tag reads the tags that exist.
+          fetch-depth: 0
+      # setup-uv has no major version tag. Its release tags cannot move.
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: uv tool install rust-just
+      - run: just tag
+        env:
+          # An annotated tag records who made it.
+          GIT_COMMITTER_NAME: github-actions[bot]
+          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com

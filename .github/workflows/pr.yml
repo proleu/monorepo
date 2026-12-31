@@ -1,0 +1,21 @@
+name: pr
+
+on: pull_request
+
+permissions:
+  contents: read
+
+jobs:
+  pr:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # The checks compare the pull request with its base branch.
+          fetch-depth: 0
+          # The checks run code from the pull request, so they get no token.
+          persist-credentials: false
+      # setup-uv has no major version tag. Its release tags cannot move.
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: uv tool install rust-just
+      - run: just pr "origin/$GITHUB_BASE_REF"

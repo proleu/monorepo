@@ -21,3 +21,7 @@ The conventions of this repository. The global instructions apply too, and this 
 - `just update` in an asset applies the later changes of its template. Solve a conflict as in a merge.
 - An asset has a version in its `justfile`. A change to the asset needs a version higher than the version on the base branch, and `just pr <base>` in the asset checks this.
 - An analysis is the exception: it has no version, and its commit identifies it.
+- CI makes the tag `<asset path>/v<VERSION>` for each new version of an asset on `main`, for example `packages/python/<name>/v0.1.0`.
+- CI makes the tag `v<N>` for each change of the templates on `main`. Copier takes the newest one as the version of the templates.
+- A template gives its asset the recipes `init`, `verify` and `pr <base>`, because the root recipe `pr` runs them.
+- A CI workflow runs `just` recipes only. Put the logic in a recipe, so that the same command runs on a workstation.

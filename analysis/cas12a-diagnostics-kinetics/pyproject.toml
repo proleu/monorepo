@@ -1,0 +1,86 @@
+[project]
+name = "cas12a-diagnostics-kinetics"
+# An analysis has no version, but uv needs the field.
+version = "0"
+# One Python version, so that the lock file holds one set of versions.
+requires-python = "==3.14.*"
+dependencies = ["matplotlib", "numpy", "scipy", "seaborn"]
+
+[dependency-groups]
+dev = ["pytest>=9", "ruff>=0.17", "scipy-stubs", "ty>=1.5", "types-seaborn"]
+
+[tool.pytest]
+strict = true
+# A warning is an error.
+filterwarnings = ["error"]
+# The tests import the scripts of the analysis folder.
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 150
+
+[tool.ruff.lint]
+# ALL holds the stable rules. A preview rule is on only when select names it.
+preview = true
+explicit-preview-rules = true
+select = [
+    "ALL",
+    "PLR1702", # Deep nesting is hard to read.
+]
+ignore = [
+    "COM812",  # The formatter owns the trailing commas.
+    "COM819",  # The formatter keeps a trailing comma, then puts one argument on each line.
+    "CPY",     # The files have no copyright headers.
+    "D105",    # The class docstring is sufficient for a magic method.
+    "D107",    # The class docstring is sufficient for __init__.
+    "D417",    # An Args section lists only the parameters that need an explanation.
+    "PLR0913", # A function can have many parameters. PLR0917 limits the positional ones.
+    "S603",    # The rule is on each subprocess call, and no change to the call removes it.
+    "S607",    # A program name without a path is correct: PATH finds the program.
+    # An import that only an annotation uses stays a normal import, so that the annotation has a value at run time.
+    "TC001",
+    "TC002",
+    "TC003",
+    "TRY003",  # A message does not need an exception class of its own.
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = [
+    "D",       # Tests have no docstrings.
+    "FBT001",  # A parametrized test has a boolean parameter.
+    "INP001",  # The tests folder is not a package.
+    "PLR2004", # Tests show the data that they assert on.
+    "S101",    # Tests use assert.
+]
+
+[tool.ruff.lint.pylint]
+max-nested-blocks = 3
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"__future__.annotations".msg = "Python evaluates an annotation when a reader needs it. This import makes each annotation a string."
+"argparse".msg = "Use click."
+"random".msg = "Use numpy.random.default_rng(seed)."
+"typing.TYPE_CHECKING".msg = "Import at module level. Use a function-level import to break an import cycle."
+"typing.cast".msg = "Correct the annotation or the code."
+"unittest.TestCase".msg = "Use pytest test functions."
+"unittest.mock.MagicMock".msg = "Use Mock(spec=TheClass)."
+"unittest.mock.patch".msg = "Inject the dependency as an argument, or use monkeypatch."
+
+# The ty rules that are stricter than its defaults.
+[tool.ty.rules]
+blanket-ignore-comment = "error"            # A suppression comment names its rule.
+dynamic-function-decorator-return = "error" # A decorator keeps the types of its function.
+missing-direct-dependency = "error"         # An import comes from a declared dependency.
+missing-override-decorator = "error"        # A method that overrides has @override.
+missing-type-argument = "error"             # A generic type has its arguments.
+non-exhaustive-match = "error"              # A match statement has a case for each value.
+possibly-missing-attribute = "error"        # An attribute exists on each path.
+possibly-missing-import = "error"           # An imported name exists on each path.
+possibly-unresolved-reference = "error"     # A name has a value on each path.
+# A value of type Any does not pass as a declared type.
+unsound-assignment = "error"
+unsound-return = "error"
+unsound-yield = "error"

@@ -11,8 +11,12 @@ new template name *copier_args:
     #!/usr/bin/env sh
     set -eu
     if [ ! -d 'templates/{{template}}' ]; then echo 'error: templates/{{template}} does not exist' >&2; exit 1; fi
-    # The template package-<language> makes packages/<language>/<name>.
-    dir=packages/{{trim_start_match(template, 'package-')}}/{{name}}
+    case {{template}} in
+        # The template package-<language> makes packages/<language>/<name>.
+        package-*) dir=packages/{{trim_start_match(template, 'package-')}}/{{name}} ;;
+        # Each other template makes <template>/<name>.
+        *) dir={{template}}/{{name}} ;;
+    esac
     mkdir -p "$(dirname "$dir")"
     mkdir "$dir"
     cd "$dir"

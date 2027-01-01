@@ -20,7 +20,9 @@ jobs:
           fetch-depth: 0
       # setup-uv has no major version tag. Its release tags cannot move.
       - uses: astral-sh/setup-uv@v10.4.2
-      - run: uv tool install rust-just
+        with:
+          version: '0.14.0'
+      - run: uv tool install rust-just==1.60.0
       - run: just tag
         env:
           # An annotated tag records who made it.

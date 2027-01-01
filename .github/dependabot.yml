@@ -1,7 +1,7 @@
 version: 2
 updates:
   # One pull request each month holds all the new versions of the actions in the workflows.
-  # Dependabot does not see the versions of uv and just in the workflows. Change them by hand.
+  # Dependabot does not see the runner image or the versions of uv and just in the workflows. Change them by hand.
   - package-ecosystem: github-actions
     directory: /
     schedule:
